@@ -1,5 +1,4 @@
 import { AudioLines, Eye, EyeClosed, Loader2, Reply, SendHorizonal, X } from "lucide-react"
-import Guidelines from "./Guidelines"
 import PopularCard from "@components/listing/PopularCard"
 import { useGetSingleListing } from "@lib/customApi"
 import { Skeleton } from "@components/ui/skeleton"
@@ -60,13 +59,7 @@ export default function ChatInput({
           </div>
         ))}
 
-      {!reply ? (
-        !showListing ? (
-          <Guidelines />
-        ) : (
-          <span>{""}</span>
-        )
-      ) : (
+      {reply ? (
         <div className="relative mb-2 w-[60%] pt-4 pb-6 px-3 rounded-br-xl rounded-tr-xl bg-gray-100 dark:bg-gray-500/20 backdrop-blur-sm text-gray-700 dark:text-white">
           <div className="flex justify-between items-center px-1">
             <span className="font-semibold text-sm">Replying To:</span>
@@ -83,21 +76,65 @@ export default function ChatInput({
           </div>
 
           <div className="mt-4 w-[99%] text-sm overflow-hidden whitespace-nowrap text-ellipsis">
-            {typeof reply === "string" ? reply : reply?.messageType === "voice" || reply?.audio?.url ? <><AudioLines size={14} className="mr-1 inline" />Replied to audio</> : <><Reply size={14} className="mr-1 inline" />{reply?.text || "Replied message"}</>}
+            {typeof reply === "string" ? (
+              reply
+            ) : reply?.messageType === "voice" || reply?.audio?.url ? (
+              <>
+                <AudioLines
+                  size={14}
+                  className="mr-1 inline"
+                />
+                Replied to audio
+              </>
+            ) : (
+              <>
+                <Reply
+                  size={14}
+                  className="mr-1 inline"
+                />
+                {reply?.text || "Replied message"}
+              </>
+            )}
           </div>
         </div>
-      )}
+      ) : null}
       <div className="flex items-center gap-2">
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSendMessage() } }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault()
+              handleSendMessage()
+            }
+          }}
           placeholder="Type your message..."
           rows={1}
           className="max-h-28 min-h-11 flex-1 resize-none border-2 dark:border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all duration-300"
         />
 
-        {text.trim() ? <button onClick={handleSendMessage} disabled={sending} className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-60" aria-label="Send message">{sending ? <Loader2 className="animate-spin" size={20} /> : <SendHorizonal size={20} />}</button> : <VoiceRecorder onSend={sendVoiceMessage} disabled={sending} />}
+        {text.trim() ? (
+          <button
+            onClick={handleSendMessage}
+            disabled={sending}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-60"
+            aria-label="Send message"
+          >
+            {sending ? (
+              <Loader2
+                className="animate-spin"
+                size={20}
+              />
+            ) : (
+              <SendHorizonal size={20} />
+            )}
+          </button>
+        ) : (
+          <VoiceRecorder
+            onSend={sendVoiceMessage}
+            disabled={sending}
+          />
+        )}
       </div>
     </div>
   )

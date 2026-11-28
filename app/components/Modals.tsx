@@ -6,7 +6,7 @@ import { deleteListing, markAsFeatured, reportListing } from "@lib/server/listin
 import { useNotification } from "@utils/Toast"
 import { sendNotification } from "@lib/server/notificationFunctions"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { LogOut, Trash, AlertCircle, Loader2, X, Check, House, CalendarDays } from "lucide-react"
+import { LogOut, Trash, AlertCircle, Loader2, X, Check, House, CalendarDays, BookOpen, Mic, Reply, ShieldCheck } from "lucide-react"
 import dynamic from "next/dynamic"
 import { useSignals, useSignal } from "@preact/signals-react/runtime"
 import useClickOutside from "@utils/useClickOutside"
@@ -527,6 +527,68 @@ export const AppointmentInfoModal = ({ ref }: ModalProps) => {
           <button type="button" onClick={() => ref.current?.close()} className="modal-action modal-action--primary">
             Got it
           </button>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+export const ChatGuideline = ({ ref }: ModalProps) => {
+  useClickOutside(ref)
+
+  const guidelines = [
+    {
+      icon: Reply,
+      title: "Reply with context",
+      text: "Select a message and choose Reply, or swipe right on touch devices. Your reply keeps the original message attached.",
+    },
+    {
+      icon: Mic,
+      title: "Use voice when it helps",
+      text: "Record from the microphone, then pause, resume, cancel, or send. You can play and seek through voice messages later.",
+    },
+    {
+      icon: BookOpen,
+      title: "Keep the listing in view",
+      text: "Chats started from a listing stay connected to that property. Shared listings can also be found from the conversation menu.",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Keep conversations safe",
+      text: "Be respectful. Hate speech, harassment, scams, and abusive language are not allowed. Use Report if something feels unsafe.",
+    },
+  ]
+
+  return (
+    <dialog ref={ref} className="modal-shell">
+      <div className="modal-shell__content max-w-xl text-left">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div className="flex size-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <BookOpen size={24} />
+            </div>
+            <h2 className="mt-5 text-xl font-bold tracking-tight">Chat guidelines</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              A quick refresher for replying, sharing listings, and keeping conversations useful.
+            </p>
+          </div>
+          <button type="button" onClick={() => ref.current?.close()} aria-label="Close chat guidelines" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground transition hover:text-foreground">
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          {guidelines.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="rounded-2xl border bg-secondary/40 p-4">
+              <Icon className="size-5 text-primary" />
+              <h3 className="mt-3 text-sm font-semibold">{title}</h3>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">{text}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="modal-shell__actions mt-6">
+          <button type="button" onClick={() => ref.current?.close()} className="modal-action modal-action--primary">Got it</button>
         </div>
       </div>
     </dialog>

@@ -16,10 +16,10 @@ export default function ListingAmenities({ listingDeets, handleInputChange, inpu
         {fields.map((f) => (
           <div
             key={f.key}
-            className="flex flex-col"
+            className="flex flex-col gap-0.5 justify-center items-center"
           >
             <label
-              className="font-semibold mb-0.5"
+              className="font-semibold mb-0.5 text-center text-xs"
               htmlFor={f.key}
             >
               {f.label}
@@ -32,7 +32,7 @@ export default function ListingAmenities({ listingDeets, handleInputChange, inpu
               placeholder="0"
               value={listingDeets[f.key].value || ""}
               onChange={(e) => (listingDeets[f.key].value = e.target.value)}
-              className="border rounded p-2 dark:text-white dark:bg-darkGray"
+              className="border rounded-lg p-2 dark:text-white dark:bg-darkGray"
             />
           </div>
         ))}

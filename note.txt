@@ -57,3 +57,7 @@ https://res.cloudinary.com/demo/image/upload/sample.jpg
 - ways to improve the social aspect of the app
 - also we want to upgrade so the app is more than just student niche, how do we do this without breaking the app
 (i already though of makin a agents to bookmrk or something, so we should have a wishlist of agents of sorts)
+
+# Important comments
+
+-category

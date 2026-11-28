@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { CldImage } from "next-cloudinary"
-import { Archive, FlagTriangleLeft, MoreVertical, Pin, Star, User2, X } from "lucide-react"
+import { Archive, FlagTriangleLeft, Info, MoreVertical, Pin, Star, User2, X } from "lucide-react"
 import Link from "next/link"
 import { axiosdata } from "@utils/axiosUrl"
-import { ReportModal } from "@components/Modals"
+import { ChatGuideline, ReportModal } from "@components/Modals"
 
 type ConversationHeaderProps = {
   receiver?: any
@@ -29,6 +29,7 @@ export default function ConversationHeader({
 }: ConversationHeaderProps) {
   const menuRef = useRef<HTMLDivElement>(null)
   const reportRef = useRef<HTMLDialogElement>(null)
+  const chatGuidelineRef = useRef<HTMLDialogElement>(null)
   const queryClient = useQueryClient()
   const [menuOpen, setMenuOpen] = useState(false)
   const [panel, setPanel] = useState<"starred" | "listings" | null>(null)
@@ -279,6 +280,18 @@ export default function ConversationHeader({
                     Delete conversation
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  className="chat-action w-full text-amber-600 dark:text-amber-500"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    chatGuidelineRef.current?.showModal()
+                  }}
+                >
+                  <Info size={15} />
+                  Chat Guidelines
+                </button>
               </>
             )}
           </div>
@@ -290,6 +303,7 @@ export default function ConversationHeader({
         reportedUser={receiver?._id || ""}
         action="chat"
       />
+      <ChatGuideline ref={chatGuidelineRef} />
     </header>
   )
 }

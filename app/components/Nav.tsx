@@ -337,12 +337,12 @@ const Nav = () => {
               onClick={showNav}
               aria-label={backdrop.isNavOpen ? "Close menu" : "Open menu"}
               aria-expanded={Boolean(backdrop.isNavOpen)}
-              className="toggle_nav inline-flex flex-col items-center justify-center gap-[4px] w-10 h-10 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 transition-all cursor-pointer"
+              className="toggle_nav inline-flex flex-col items-center justify-center gap-1 w-10 h-10 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 transition-all cursor-pointer"
             >
               <span
                 className={`toggle_items bg-gray-700 dark:bg-white transition-all ${
                   backdrop.isNavOpen
-                    ? "translate-y-[6px] rotate-45"
+                    ? "translate-y-1 rotate-45 "
                     : ""
                 }`}
               />
@@ -354,7 +354,7 @@ const Nav = () => {
               <span
                 className={`toggle_items bg-gray-700 dark:bg-white transition-all ${
                   backdrop.isNavOpen
-                    ? "-translate-y-[6px] -rotate-45"
+                    ? "-translate-y-1 -rotate-45"
                     : ""
                 }`}
               />

@@ -53,14 +53,15 @@ export default function Settings({ editProfile }: SettingProps) {
       </div>
 
       <div className="space-y-3">
-        <div className="rounded-2xl border border-border/50 bg-secondary/55 p-4">
+      {/* feed discovery and category : important comment dont touch/delete */}
+        {/* <div className="rounded-2xl border border-border/50 bg-secondary/55 p-4">
           <h3 className="text-sm font-semibold">Feed and discovery</h3>
           <label className="mt-3 block text-xs text-muted-foreground" htmlFor="default-feed">Default listing category</label>
           <select id="default-feed" value={feed} disabled={saving} onChange={(event) => { setFeed(event.target.value); saveDiscovery({ defaultFeed: event.target.value }) }} className="mt-1 w-full rounded-xl border border-border bg-background p-3 text-sm">
             <option value="all">All listings</option><option value="student">Students</option><option value="residential">Residential</option>
           </select>
           <label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" checked={locationFeed} disabled={saving} onChange={(event) => { setLocationFeed(event.target.checked); saveDiscovery({ locationFeed: event.target.checked }) }} /> Use location to personalize discovery when available</label>
-        </div>
+        </div> */}
         <PushNotificationSettings />
         <button
           onClick={handleEditProfile}

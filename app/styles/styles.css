@@ -23,10 +23,6 @@ html:is(.dark) .footer {
 html:is(.dark) .logo {
   color: #fffdfb;
 }
-html:is(.dark) .activeNav .toggle_nav .toggle_items:nth-child(2) {
-  border: 4px dashed white;
-  animation: rollBorderWhite 5s ease-in-out infinite;
-}
 html:is(.dark) .subheading,
 html:is(.dark) .heading,
 html:is(.dark) .title_heading {
@@ -1707,39 +1703,6 @@ main {
   }
 }
 
-.activeNav .toggle_nav {
-  position: relative;
-}
-.activeNav .toggle_nav .toggle_items:nth-child(1) {
-  transform: rotate(-45deg);
-  translate: -5px 1.5px;
-}
-.activeNav .toggle_nav .toggle_items:nth-child(1) {
-  transition: all 300ms ease-out;
-}
-.activeNav .toggle_nav .toggle_items:nth-child(3) {
-  transform: rotate(45deg);
-  translate: -5px -1.5px;
-}
-.activeNav .toggle_nav .toggle_items:nth-child(3) {
-  transition: all 300ms ease-out;
-}
-.activeNav .toggle_nav .toggle_items:nth-child(2) {
-  position: absolute;
-  width: 42px;
-  height: 42px;
-  padding: 20px;
-  right: -3.2px;
-  border-radius: 50%;
-  background-color: transparent;
-  opacity: 30%;
-  border: 4px dashed #f29829;
-  animation: rollBorder 5s ease-in-out infinite;
-}
-.activeNav .toggle_nav .toggle_items:nth-child(2) {
-  transition: all 300ms ease-in;
-}
-
 .toggle_nav {
   gap: 5px;
   cursor: pointer;
@@ -1751,17 +1714,43 @@ main {
   justify-content: center;
 }
 .toggle_nav .toggle_items {
+  display: block;
   width: 35px;
   height: 4px;
   border-radius: 100px;
   transform-origin: center;
+  transition: transform 300ms ease-out, opacity 200ms ease-out;
 }
-.toggle_nav .toggle_items {
-  transition: translate 300ms ease-out;
+
+/* Keep the original spinning status ring while the bars form a clean X. */
+.activeNav .toggle_nav {
+  position: relative;
 }
-.toggle_nav .toggle_items:nth-child(1),
-.toggle_nav .toggle_items:nth-child(3) {
-  transition: translate 300ms ease-in;
+
+.activeNav .toggle_nav .toggle_items {
+  position: relative;
+  z-index: 1;
+}
+
+.activeNav .toggle_nav .toggle_items:nth-child(2) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -21px 0 0 -21px;
+  z-index: 0;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 4px dashed #f29829;
+  border-radius: 50%;
+  background-color: transparent;
+  opacity: 30%;
+  animation: rollBorder 5s ease-in-out infinite;
+}
+
+html:is(.dark) .activeNav .toggle_nav .toggle_items:nth-child(2) {
+  border-color: white;
+  animation-name: rollBorderWhite;
 }
 
 .fixedNav {
