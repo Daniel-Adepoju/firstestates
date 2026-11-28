@@ -161,6 +161,8 @@ export default function ChatBubble({ msg, userId, receiverId, setReply, id }: an
                 showPopular={false}
               />
             )}
+
+            {/* Contents */}
             <div
               id={id}
               className={`rounded-2xl px-3 py-2 text-sm shadow-sm ${outgoing ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-border bg-card text-foreground"}`}
@@ -208,10 +210,11 @@ export default function ChatBubble({ msg, userId, receiverId, setReply, id }: an
                   ))}
               </div>
             </div>
+
+
           </div>
         </PopoverAnchor>
         <PopoverContent
-          side={outgoing ? "left" : "right"}
           align="start"
           collisionPadding={12}
           className="z-[80] w-48 p-1"
@@ -260,7 +263,7 @@ export default function ChatBubble({ msg, userId, receiverId, setReply, id }: an
           )}
           <button
             type="button"
-            className="chat-action w-full"
+            className="chat-action w-full text-red-600 dark:text-red-500"
             disabled={remove.isPending}
             onClick={() => remove.mutate(outgoing ? "global" : "personal")}
           >
@@ -270,7 +273,7 @@ export default function ChatBubble({ msg, userId, receiverId, setReply, id }: an
           {!outgoing && (
             <button
               type="button"
-              className="chat-action w-full text-red-600"
+              className="chat-action w-full text-red-600 dark:text-red-500"
               onClick={() => {
                 setMenu(false)
                 reportRef.current?.showModal()
