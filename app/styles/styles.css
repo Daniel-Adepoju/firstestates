@@ -1670,7 +1670,6 @@ main {
 }
 .nav .nav_items .link_line,
 .nav .nav_items span {
-  position: relative;
   text-decoration: none;
 }
 @media (max-width: 767.9px) {

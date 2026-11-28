@@ -109,7 +109,12 @@ const Nav = () => {
         ? `/school-focus?school=${encodeURIComponent(session?.user?.school.toLowerCase())}`
         : "/",
       text: "School Focus",
-      icon: <MapPinHouse size={20} className="text-current" />,
+      icon: (
+        <MapPinHouse
+          size={20}
+          className="text-current"
+        />
+      ),
       onClick: handleNavItemClick,
       className:
         "text-xs md:text-sm font-medium md:darkblue-gradient md:dark:gold-gradient md:text-white md:px-4 md:py-2.5 md:rounded-xl md:hover-glass",
@@ -260,9 +265,15 @@ const Nav = () => {
           className="flex items-center justify-center w-10 h-10 rounded-full darkblue-gradient dark:gold-gradient hover-glass hover:scale-105 active:scale-95 transition-all duration-200"
         >
           {darkMode ? (
-            <Sun size={20} className="text-white" />
+            <Sun
+              size={20}
+              className="text-white"
+            />
           ) : (
-            <Moon size={20} className="text-white" />
+            <Moon
+              size={20}
+              className="text-white"
+            />
           )}
         </button>
 
@@ -306,20 +317,16 @@ const Nav = () => {
                   `}
                 >
                   {/* icon */}
-                  <span className="flex items-center justify-center shrink-0">
-                    {item.icon}
-                  </span>
+                  <span className="flex items-center justify-center shrink-0">{item.icon}</span>
 
                   {/* text */}
-                  <span className="link_line whitespace-nowrap">
-                    {item.text}
-                  </span>
+                  <span className="link_line whitespace-nowrap">{item.text}</span>
 
                   {/* Optional unread badge */}
                   {item.text === "Chats" && unreadCount && parseInt(unreadCount) > 0 ? (
                     <span
                       aria-label={`${unreadCount} unread messages`}
-                      className="absolute w-2 h-2 top-1 right-1 darkblue-gradient dark:gold-gradient rounded-full ring-2 ring-white dark:ring-gray-900"
+                      className="absolute animate-pulse w-2 h-2 -top-1 right-10 md:right-1 darkblue-gradient dark:gold-gradient rounded-full ring-2 ring-white dark:ring-gray-900"
                     >
                       {/* {unreadCount} */}
                     </span>
@@ -341,9 +348,7 @@ const Nav = () => {
             >
               <span
                 className={`toggle_items bg-gray-700 dark:bg-white transition-all ${
-                  backdrop.isNavOpen
-                    ? "translate-y-1 rotate-45 "
-                    : ""
+                  backdrop.isNavOpen ? "translate-y-1 rotate-45 " : ""
                 }`}
               />
               <span
@@ -353,9 +358,7 @@ const Nav = () => {
               />
               <span
                 className={`toggle_items bg-gray-700 dark:bg-white transition-all ${
-                  backdrop.isNavOpen
-                    ? "-translate-y-1 -rotate-45"
-                    : ""
+                  backdrop.isNavOpen ? "-translate-y-1 -rotate-45" : ""
                 }`}
               />
             </button>

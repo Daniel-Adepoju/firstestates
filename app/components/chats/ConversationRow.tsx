@@ -110,12 +110,12 @@ export default function ConversationRow({
       </div>
 
       {convo.unreadCount > 0 && (
-        <div className="absolute right-5 top-5 flex flex-col items-center">
-          <h6 className="text-xs font-medium mb-1 text-amber-500 ">New</h6>
+        <div className="absolute right-8 top-5 flex flex-col items-center">
+          <h6 className="text-xs font-medium mb-1 text-amber-500">New</h6>
           <div
             className="
-       w-6 h-6 flex items-center justify-center
-      text-sm font-semibold text-white gold-gradient rounded-full"
+       w-5 h-5 flex items-center justify-center
+      text-sm font-semibold text-gray-700 gold-gradient rounded-full"
           >
             {convo.unreadCount}
             {/* {parseInt(convo.unreadCount) > 9 ? "9+" : convo.unreadCount} */}
