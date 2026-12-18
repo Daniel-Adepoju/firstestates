@@ -1596,6 +1596,13 @@ main {
   justify-content: flex-start;
 }
 
+/* Keep the fixed mobile navigation from covering page content such as pagination. */
+@media (max-width: 767.9px) {
+  .main {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom) + 1rem);
+  }
+}
+
 main {
   position: relative;
 }
@@ -1680,12 +1687,12 @@ main {
     bottom: 0%;
     left: 0;
     right: 0;
-    height: 76px;
+    height: calc(76px + env(safe-area-inset-bottom));
     width: 100%;
     border-top: 2px solid var(--color-navBorderColor);
     border-radius: 2px 2px 0 0;
     padding-top: auto;
-    padding-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
     gap: 40px;
   }
   .nav .nav_items {
