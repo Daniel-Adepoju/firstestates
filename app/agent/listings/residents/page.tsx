@@ -83,7 +83,6 @@ const ManageResidents = () => {
                 alt="dp"
                 width={30}
                 height={30}
-                crop="auto"
                 className="object-fill rounded-full"
               />
 

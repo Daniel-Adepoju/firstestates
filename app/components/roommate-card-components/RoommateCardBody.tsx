@@ -47,7 +47,6 @@ const RoommateCardBody = ({
           alt={showListing ? "listing" : "requester"}
           width={1000}
           height={700}
-          crop="auto"
           // gravity="center"
           className="absolute inset-0 h-full w-full object-fit brightness-95"
         />

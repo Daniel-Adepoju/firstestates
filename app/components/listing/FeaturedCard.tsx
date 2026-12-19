@@ -30,7 +30,7 @@ const FeaturedCard = ({ listing, isAgentCard }: CardProps) => {
         <p className="mt-2 flex items-center gap-1.5 text-sm text-blue-100"><MapPin size={15} className="shrink-0 text-[#f7b657]" />{truncateText(listing?.address || "Near your campus", 42)}</p>
         <div className="mt-5 flex items-end justify-between gap-3">
           <div><p className="text-xs text-blue-100">From</p><p className="font-head text-xl font-bold">₦{formatNumber(Number(listing?.price) || 0)}</p></div>
-          {!isAgentCard && listing?.agent && <Link href={`/agent-view/${listing.agent._id}`} onClick={(event) => event.stopPropagation()} className="flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-2 py-1.5 text-xs text-white backdrop-blur hover:bg-black/35"><CldImage width={24} height={24} crop="auto" src={listing.agent.profilePic} alt="Agent profile" className="rounded-full object-cover" /><span className="max-w-24 truncate">{listing.agent.username}</span></Link>}
+           {!isAgentCard && listing?.agent && <Link href={`/agent-view/${listing.agent._id}`} onClick={(event) => event.stopPropagation()} className="flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-2 py-1.5 text-xs text-white backdrop-blur hover:bg-black/35"><CldImage width={24} height={24} src={listing.agent.profilePic} alt="Agent profile" className="rounded-full object-cover" /><span className="max-w-24 truncate">{listing.agent.username}</span></Link>}
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#032679] transition group-hover:-rotate-45"><ArrowUpRight size={19} /></span>
         </div>
       </div>

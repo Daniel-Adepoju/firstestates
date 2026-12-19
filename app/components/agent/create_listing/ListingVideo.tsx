@@ -112,6 +112,8 @@ const ListingVideo = ({ listingDeets }: any) => {
           <CldVideoPlayer
             // id={listingDeets.video.value}
             src={listingDeets.video.value}
+            width="1920"
+            height="1080"
             controls={true}
             colors={{
               accent: "#032679",

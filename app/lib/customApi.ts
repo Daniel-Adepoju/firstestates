@@ -3,7 +3,7 @@ import { axiosdata } from "@utils/axiosUrl"
 
 interface Config {
   page?: string
-  limit: number
+  limit?: number
   location?: string
   minPrice?: string
   maxPrice?: string

@@ -263,6 +263,7 @@ const SchoolFocus = () => {
               beds={beds}
               baths={baths}
               toilets={toilets}
+              category="student"
             />
 
             <div className="card_list">

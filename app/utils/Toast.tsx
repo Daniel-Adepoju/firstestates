@@ -17,6 +17,13 @@ type ToastContextType = {
   >
 }
 
+type ToastValues = {
+  isActive: boolean
+  message: string
+  status: string
+  duration?: number
+}
+
 export const ToastContext = createContext<ToastContextType>({
   isActive: false,
   message: "",
@@ -40,7 +47,7 @@ export const useToast = () => useContext(ToastContext)
 export const useNotification = () => useContext(NotificationContext)
 
 const Toast = ({ children }: { children: React.ReactNode }) => {
-  const [toastValues, setToastValues] = useState({
+  const [toastValues, setToastValues] = useState<ToastValues>({
     isActive: false,
     message: "",
     status: "",

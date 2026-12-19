@@ -4,16 +4,40 @@ import Notification from "@models/notification"
 import {auth} from '@auth'
 import DeviceToken from '@models/deviceToken'
 import User from '@models/user'
+import type { Message } from "firebase-admin/messaging"
 
 type UserWithRole = {
   id: string;
   role?: string;
   [key: string]: any;
 };
-type Notification = {
+type NotificationOptions = {
   isReport?: boolean,
   listingId?: string,
 }
+
+const FCM_BATCH_SIZE = 500
+
+const getFirebaseMessaging = async () => {
+  const { cert, getApp, getApps, initializeApp } = await import("firebase-admin/app")
+  const { getMessaging } = await import("firebase-admin/messaging")
+
+  const adminApp = getApps().length
+    ? getApp()
+    : initializeApp({
+        credential: cert({
+          projectId: process.env.FIREBASE_PROJECT_ID,
+          clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+          privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+        }),
+      })
+
+  return getMessaging(adminApp)
+}
+
+const isInvalidDeviceTokenError = (error?: { code?: string }) =>
+  error?.code === "messaging/invalid-registration-token" ||
+  error?.code === "messaging/registration-token-not-registered"
 
 export const markAsRead = async(notificationId:string) => {
  
@@ -28,7 +52,7 @@ if (!isRead) {
   await Notification.updateOne(
     { _id: notificationId },
     { $addToSet: { readBy: userId } },
-    { new: true, runValidators: true }
+    { runValidators: true }
   );
 } else {return}
 
@@ -40,7 +64,7 @@ if (!isRead) {
 }
 
 
-export const clearAllNotifications = async({isReport,listingId}: Notification = {}) => {
+export const clearAllNotifications = async({isReport,listingId}: NotificationOptions = {}) => {
   const session = await auth() as UserWithRole | null
   const userId = session?.user?.id
   const role = session?.user?.role
@@ -59,7 +83,7 @@ export const clearAllNotifications = async({isReport,listingId}: Notification = 
      await Notification.updateMany(
     {mode: `broadcast-${role}`},
     {$addToSet:{ clearedBy: userId}},
-    { new: true, runValidators: true }
+    { runValidators: true }
   )
   }  catch (err) {
  console.error(err)
@@ -78,50 +102,61 @@ export const clearSingleNotification = async(notificationId:string,isReport=fals
     await Notification.updateOne(
       {_id: notificationId},
       {$addToSet: {clearedBy: userId}},
-      { new: true, runValidators: true } 
+      { runValidators: true } 
     )    
   } catch (err) {
     console.log(err)
   }
 }
 
-export const sendNotification = async(val:any) => {
+export const sendNotification = async(val: Record<string, unknown>) => {
   await connectToDB()
   try {
- const newNotification = new Notification({
-    ...val
-  })
-await newNotification.save()
- if (val.userId && val.push !== false) {
-   try {
-     const recipient = await User.findById(val.userId).select("settings.notifications.messages").lean()
-     if (recipient?.settings?.notifications?.messages === false) return
-     const devices = await DeviceToken.find({ user: val.userId }).select("token").lean()
-     if (devices.length) {
-       const { cert, getApps, initializeApp } = await import("firebase-admin/app")
-       const { getMessaging } = await import("firebase-admin/messaging")
-       const adminApp = getApps()[0] || initializeApp({ credential: cert({
-         projectId: process.env.FIREBASE_PROJECT_ID,
-         clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-         privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
-       }) })
-       await getMessaging(adminApp).sendEachForMulticast({
-         tokens: devices.map((device) => device.token),
-         notification: { title: "First Estates", body: val.message || "You have a new notification" },
-         data: { type: String(val.type || "notification"), listingId: String(val.listingId || "") },
-       })
-     }
-   } catch (error) {
-     if (process.env.FCM_SERVER_KEY) {
-       try {
-         const devices = await DeviceToken.find({ user: val.userId }).select("token").lean()
-         if (devices.length) await fetch("https://fcm.googleapis.com/fcm/send", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `key=${process.env.FCM_SERVER_KEY}` }, body: JSON.stringify({ registration_ids: devices.map((device) => device.token), notification: { title: "First Estates", body: val.message || "You have a new notification" }, data: { type: val.type || "notification", listingId: val.listingId || "" } }) })
-       } catch (fallbackError) { console.error("FCM legacy fallback failed", fallbackError) }
-     } else console.error("Firebase Admin push skipped", error)
-   }
- }
+    const newNotification = new Notification(val)
+    await newNotification.save()
+
+    const userId = typeof val.userId === "string" ? val.userId : undefined
+    if (!userId || val.push === false) return
+
+    const recipient = await User.findById(userId)
+      .select("settings.notifications.messages")
+      .lean<{ settings?: { notifications?: { messages?: boolean } } }>()
+    if (recipient?.settings?.notifications?.messages === false) return
+
+    const devices = await DeviceToken.find({ user: userId }).select("token").lean()
+    if (!devices.length) return
+
+    const messaging = await getFirebaseMessaging()
+    const title = "First Estates"
+    const body = typeof val.message === "string" && val.message.trim()
+      ? val.message
+      : "You have a new notification"
+    const data = {
+      type: String(val.type || "notification"),
+      listingId: String(val.listingId || ""),
+    }
+
+    for (let index = 0; index < devices.length; index += FCM_BATCH_SIZE) {
+      const batch = devices.slice(index, index + FCM_BATCH_SIZE)
+      const messages: Message[] = batch.map((device) => ({
+        token: device.token,
+        notification: { title, body },
+        data,
+      }))
+      const response = await messaging.sendEach(messages)
+
+      const invalidTokens = response.responses
+        .map((result, responseIndex) => result.success || !isInvalidDeviceTokenError(result.error)
+          ? null
+          : batch[responseIndex].token)
+        .filter((token): token is string => Boolean(token))
+
+      if (invalidTokens.length) {
+        await DeviceToken.deleteMany({ user: userId, token: { $in: invalidTokens } })
+      }
+    }
   } catch(err) {
-   console.log(err)
+   console.error("Firebase notification failed", err)
   }
 }
 
