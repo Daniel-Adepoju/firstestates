@@ -1,77 +1,77 @@
 import SingleListing from "@components/single_listing/SingleListing"
 import { headers } from "next/headers"
+import type { Metadata } from "next"
+
 type Props = {
   searchParams?: Promise<{ id?: string }>
 }
 
-export async function generateMetadata({ searchParams }: Props) {
-  const headersList = await headers()
-  const host = headersList.get("host")
-  const protocol = process.env.NODE_ENV === "development" ? "http" : "https"
-  const baseUrl = `${protocol}://${host}`
+type ListingMetadata = {
+  post?: {
+    location?: string
+    address?: string
+    description?: string
+    mainImage?: string
+  }
+}
+
+const fallbackMetadata: Metadata = {
+  title: "Property listing",
+  description: "Explore this property listing on First Estates.",
+}
+
+async function getBaseUrl(): Promise<string> {
+  const configuredUrl = process.env.NEXT_PUBLIC_BASE_URL ?? process.env.BASE_URL
+  if (configuredUrl) return configuredUrl.replace(/\/+$/, "")
+
+  const requestHeaders = await headers()
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host")
+  const forwardedProtocol = requestHeaders.get("x-forwarded-proto")
+  const protocol = forwardedProtocol ?? (process.env.NODE_ENV === "development" ? "http" : "https")
+
+  return host ? `${protocol}://${host}` : "http://localhost:3000"
+}
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const sp = (await searchParams) ?? {}
-  const listingId = sp.id
+  const listingId = sp.id?.trim()
 
-  // if (!listingId) {
-  //   return {
-  //     title: "Listing not found",
-  //     description: "No listing ID provided.",
-  //   }
-  // }
+  if (!listingId) return fallbackMetadata
 
-  let data: any = null
   try {
+    const baseUrl = await getBaseUrl()
     const res = await fetch(`${baseUrl}/api/listings/${listingId}`, {
       cache: "no-store",
     })
 
-    const listingData = await res.json()
-    data = listingData
-    if (!res.ok) {
-      throw new Error("Failed to fetch listing")
-    }
+    if (!res.ok) return fallbackMetadata
 
-    if (!data) {
-      return {
-        title: "Not found",
-        description: "The listing you are looking for does not exist.",
+    const data = (await res.json()) as ListingMetadata
+    const post = data.post
+    if (!post) return fallbackMetadata
 
-        openGraph: {
-          title: "Not found",
-          description: "The listing you are looking for does not exist.",
-          url: `${process.env.BASE_URL}/listings/single_listing/?id=${listingId}`,
-          siteName: "First Estates",
-
-          images: [
-            {
-              url: `${process.env.BASE_URL}/og.png`,
-              width: 1200,
-              height: 630,
-            },
-          ],
-        },
-      }
-    }
+    const title = post.location ? `Listing at ${post.location}` : "Property listing"
+    const description = post.description || "Explore this property listing on First Estates."
+    const listingUrl = `${baseUrl}/listings/single_listing?id=${encodeURIComponent(listingId)}`
+    const imageUrl = post.mainImage
+      ? `https://res.cloudinary.com/dbepfuktm/image/upload/v1749851222/${encodeURIComponent(post.mainImage)}.jpg`
+      : `${baseUrl}/og.png`
 
     return {
-      title: `Listing at ${data?.post.location}`,
-      description: data?.post.description,
+      title,
+      description,
+      alternates: { canonical: listingUrl },
       openGraph: {
-        title: `Listing at ${data?.post.location}`,
-        description: data?.post.description,
-        url: `${process.env.BASE_URL}/listings/single_listing?id=${listingId}`,
+        title,
+        description,
+        url: listingUrl,
         siteName: "First Estates",
-        images: [
-          {
-            url: `https://res.cloudinary.com/dbepfuktm/image/upload/v1749851222/${data.post.mainImage}.jpg`,
-            width: 1200,
-            height: 630,
-          },
-        ],
+        images: [{ url: imageUrl, width: 1200, height: 630, alt: title }],
       },
     }
-  } catch (err) {
-    console.error("Error fetching listing:", err)
+  } catch (error) {
+    console.error("Error generating listing metadata:", error)
+    return fallbackMetadata
   }
 }
 
