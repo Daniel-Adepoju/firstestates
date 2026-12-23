@@ -1830,51 +1830,6 @@ footer.hide {
   display: none;
 }
 
-.goUp {
-  z-index: 100;
-  position: fixed;
-  cursor: pointer;
-  padding: 3.1px;
-  border-radius: 50%;
-  width: 38px;
-  height: 38px;
-  bottom: 1.5%;
-  right: 2.5%;
-  isolation: isolate;
-  animation: blink 500ms alternate infinite;
-  background: linear-gradient(to bottom, #0c3db1, #0d44c5);
-}
-.goUp {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-}
-@media (max-width: 767.9px) {
-  .goUp {
-    top: auto;
-    bottom: 12.6%;
-  }
-}
-.goUp .clickable {
-  animation: none;
-  border-radius: 50%;
-}
-.goUp .clickable {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-}
-.goUp img {
-  border-radius: 50%;
-}
-@media (min-width: 1000px) {
-  .goUp {
-    right: 1%;
-  }
-}
-
 .card_list {
   margin-top: 8px;
   background-color: white;
