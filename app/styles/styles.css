@@ -1838,7 +1838,7 @@ footer.hide {
   border-radius: 50%;
   width: 38px;
   height: 38px;
-  bottom: 3%;
+  bottom: 1.5%;
   right: 2.5%;
   isolation: isolate;
   animation: blink 500ms alternate infinite;
