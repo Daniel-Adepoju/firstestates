@@ -1,58 +1,84 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next"
 
-async function getAllListings(): Promise<Listing[]> {
+const baseUrl = (
+  process.env.NEXT_PUBLIC_BASE_URL ??
+  process.env.BASE_URL ??
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
+).replace(/\/+$/, "")
 
-  const baseUrl = process.env.BASE_URL as string
-  let page = 1
-  let allListings: Listing[] = []
+// The listings API is only available after the app has started. Generate the
+// sitemap at request time and cache it instead of prerendering it during build.
+export const dynamic = "force-dynamic"
+export const revalidate = 3600
 
-  while (true) {
-    const res = await fetch(`${baseUrl}/api/listings?page=${page}&limit=50`, {
-      cache: "no-store",
-    })
-    if (!res.ok) break
+type Listing = { _id?: string; createdAt?: string | Date; updatedAt?: string | Date }
+type ListingsResponse = { posts?: Listing[] }
 
-    const data = await res.json()
-
-   
-    const listings: Listing[] = data.posts
-
-    if (listings.length === 0) break
-
-    allListings = [...allListings, ...listings]
-    page++
-  }
-
-  return allListings
+function validDate(value?: string | Date): Date {
+  const date = value ? new Date(value) : new Date()
+  return Number.isNaN(date.getTime()) ? new Date() : date
 }
 
-export default async function siteMap():Promise<MetadataRoute.Sitemap> {
- 
+async function getAllListings(): Promise<Listing[]> {
+  const listings: Listing[] = []
 
-  const baseUrl = process.env.BASE_URL as string
+  try {
+    for (let page = 1; page <= 1000; page += 1) {
+      const response = await fetch(`${baseUrl}/api/listings?page=${page}&limit=50`, {
+        next: { revalidate: 3600 },
+      })
+      if (!response.ok) break
+
+      const data = (await response.json()) as ListingsResponse
+      const pageListings = Array.isArray(data.posts) ? data.posts : []
+      if (pageListings.length === 0) break
+
+      listings.push(...pageListings)
+      if (pageListings.length < 50) break
+    }
+  } catch (error) {
+    console.error("Sitemap listing retrieval failed:", error)
+  }
+
+  return listings
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date()
+  const staticRoutes: MetadataRoute.Sitemap = [
+    { url: baseUrl, lastModified: now, changeFrequency: "daily", priority: 1 },
+    { url: `${baseUrl}/landing-page`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/agent`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/search`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    {
+      url: `${baseUrl}/info/about-us`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/info/contact-us`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+    { url: `${baseUrl}/info/faqs`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/info/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${baseUrl}/info/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+  ]
 
   const listings = await getAllListings()
-
-  const dynamicRoutes: MetadataRoute.Sitemap = listings.map((listing) => ({
-    url: `${baseUrl}/listings/single_listing?id=${listing._id}`,
-    lastModified: new Date(listing.createdAt || Date.now()),
-  }))
-
-
-
-    return (
-       [
-        {
-            url:process.env.BASE_URL as string,
-            lastModified:new Date(),
-            
-       },
-           {
-            url:`${process.env.BASE_URL}/agent`,
-            lastModified:new Date(),
-            
-       },
-       ...dynamicRoutes
-    ]
+  const dynamicRoutes: MetadataRoute.Sitemap = listings
+    .filter(
+      (listing): listing is Listing & { _id: string } =>
+        typeof listing._id === "string" && listing._id.length > 0,
     )
+    .map((listing) => ({
+      url: `${baseUrl}/listings/single_listing?id=${encodeURIComponent(listing._id)}`,
+      lastModified: validDate(listing.updatedAt ?? listing.createdAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    }))
+
+  return [...staticRoutes, ...dynamicRoutes]
 }
