@@ -14,31 +14,102 @@ import Toast from "@utils/Toast"
 import { Toaster } from "sonner"
 import PushNotificationRegistrar from "@components/PushNotificationRegistrar"
 
+const baseUrl = (
+  process.env.NEXT_PUBLIC_BASE_URL ??
+  process.env.BASE_URL ??
+  "http://localhost:3000"
+).replace(/\/+$/, "")
+
 export const metadata = {
-  metadataBase: process.env.BASE_URL,
+  metadataBase: new URL(baseUrl),
+
   title: {
-    default: "First Estates",
-    template: "%s | FirstEstates",
+    default: "First Estates | Find Your Perfect Student Home",
+    template: "%s | First Estates",
   },
-  description: "Find Your Perfect Student Home",
-  icons: {
-    icon: "/logo/favicon.png",
+
+  description:
+    "Discover student housing and residential properties with First Estates. Explore available properties, connect with agents, and find a place that feels like home.",
+
+  applicationName: "First Estates",
+
+  keywords: [
+    "First Estates",
+    "first estates",
+    "student houses near lasu",
+    "student houses near unilag",
+    "student accommodation",
+    "student housing",
+    "student apartments",
+    "student hostels",
+    "residential properties",
+    "houses for rent",
+    "apartments for rent",
+    "property listings",
+    "real estate",
+    "find student accommodation",
+    "property agents",
+  ],
+
+  authors: [
+    {
+      name: "First Estates",
+    },
+  ],
+
+  creator: "First Estates",
+  publisher: "First Estates",
+
+  category: "Real Estate",
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 
   openGraph: {
-    title: "First Estates",
-    description: "Find Your Perfect Student Home",
-    url: process.env.BASE_URL,
+    type: "website",
+    locale: "en_NG",
+    url: baseUrl,
     siteName: "First Estates",
+
+    title: "First Estates | Find Your Perfect Student Home",
+
+    description:
+      "Find student accommodation and residential properties with First Estates. Discover properties, explore locations and connect with property agents.",
+
     images: [
       {
-        url: `/og.png`,
+        url: "/og.png",
         width: 1200,
         height: 630,
+        alt: "First Estates - Find Your Perfect Home",
       },
     ],
-    locale: "en-US",
-    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+
+    title: "First Estates | Find Your Perfect Student Home",
+
+    description:
+      "Discover student housing and residential properties. Find your next home with First Estates.",
+
+    images: ["/og.png"],
+  },
+
+  icons: {
+    icon: "/logo/favicon.png",
+    shortcut: "/logo/favicon.png",
+    apple: "/logo/favicon.png",
   },
 }
 
