@@ -1836,13 +1836,13 @@ footer.hide {
   cursor: pointer;
   padding: 3.1px;
   border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  bottom: 5%;
+  width: 38px;
+  height: 38px;
+  bottom: 3%;
   right: 2.5%;
   isolation: isolate;
   animation: blink 500ms alternate infinite;
-  background: linear-gradient(to bottom, #0440c8, #1141b0);
+  background: linear-gradient(to bottom, #0c3db1, #0d44c5);
 }
 .goUp {
   display: flex;
