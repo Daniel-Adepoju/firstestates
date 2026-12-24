@@ -37,7 +37,7 @@ const Footer = () => {
     },
   ]
   return (
-    <footer className={`footer pb-20 md:pb-1`}>
+    <footer className="footer md:pb-1">
       <div className="logo"></div>
  <div className="flex flex-col items-center leading-none ">
  <Image

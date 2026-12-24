@@ -1599,7 +1599,8 @@ main {
 /* Keep the fixed mobile navigation from covering page content such as pagination. */
 @media (max-width: 767.9px) {
   .main {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom) + 1rem);
+    /* Keep content clear of the fixed mobile nav, with a comfortable visual gap. */
+    padding-bottom: calc(76px + env(safe-area-inset-bottom) + 2rem);
   }
 }
 
