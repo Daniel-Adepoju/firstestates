@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next"
 
-const baseUrl = (
+const vercelDomain = process.env.VERCEL_URL
+const baseUrl =
   process.env.NEXT_PUBLIC_BASE_URL ??
   process.env.BASE_URL ??
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
-).replace(/\/+$/, "")
+  (vercelDomain ? `https://${vercelDomain}` : "http://localhost:3000")
 
 // The listings API is only available after the app has started. Generate the
 // sitemap at request time and cache it instead of prerendering it during build.
@@ -44,6 +44,10 @@ async function getAllListings(): Promise<Listing[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (vercelDomain) {
+    return [] // Google sees nothing → drops domain
+  }
+
   const now = new Date()
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: now, changeFrequency: "daily", priority: 1 },

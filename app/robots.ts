@@ -1,13 +1,22 @@
 import type { MetadataRoute } from "next"
 
-const baseUrl = (
+const vercelDomain = process.env.VERCEL_URL
+const baseUrl =
   process.env.NEXT_PUBLIC_BASE_URL ??
   process.env.BASE_URL ??
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
-).replace(/\/+$/, "")
+  (vercelDomain ? `https://${vercelDomain}` : "http://localhost:3000")
 
-/** Sitemap entries belong in app/sitemap.ts. This route must emit robots.txt. */
 export default function robots(): MetadataRoute.Robots {
+
+  if (vercelDomain) {
+    return {
+      rules: {
+        userAgent: "*",
+        disallow: "/", // block entire site
+      },
+    }
+  }
+
   return {
     rules: {
       userAgent: "*",
@@ -31,6 +40,6 @@ export default function robots(): MetadataRoute.Robots {
         "/listings/roommate-request/",
       ],
     },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${baseUrl.replace(/\/+$/, "")}/sitemap.xml`,
   }
 }
