@@ -1,10 +1,7 @@
 import type { MetadataRoute } from "next"
 
 const vercelDomain = process.env.VERCEL_URL
-const baseUrl =
-  process.env.NEXT_PUBLIC_BASE_URL ??
-  process.env.BASE_URL ??
-  (vercelDomain ? `https://${vercelDomain}` : "http://localhost:3000")
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? process.env.BASE_URL ?? ""
 
 // The listings API is only available after the app has started. Generate the
 // sitemap at request time and cache it instead of prerendering it during build.
